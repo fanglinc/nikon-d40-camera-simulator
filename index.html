@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>尼康D40相机交互学习</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            color: #ffcc00;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            color: #aaa;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        
+        .camera-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .camera-simulator {
+            flex: 1;
+            min-width: 300px;
+            background: #2a2a3e;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid #3a3a4e;
+        }
+        
+        .camera-body {
+            width: 100%;
+            height: 300px;
+            background: #333;
+            border-radius: 15px;
+            position: relative;
+            margin-bottom: 25px;
+            border: 10px solid #222;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.7);
+        }
+        
+        .camera-lens {
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #111 10%, #000 70%);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+            border: 5px solid #444;
+        }
+        
+        .camera-display {
+            width: 90%;
+            height: 120px;
+            background: #0a2a1a;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            color: #7fff7f;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+            border: 2px solid #3a5a3a;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .display-line {
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .display-label {
+            color: #aaffaa;
+        }
+        
+        .control-panel {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .section-title {
+            color: #ffcc00;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ffcc00;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            font-size: 1.3rem;
+        }
+        
+        .task-list {
+            list-style-type: none;
+            margin-bottom: 30px;
+        }
+        
+        .task-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .task-item.active {
+            border-left: 4px solid #ffcc00;
+            background: rgba(255, 204, 0, 0.1);
+        }
+        
+        .task-item.completed {
+            border-left: 4px solid #4CAF50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+        
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .task-title {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .task-status {
+            font-size: 0.9rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: #333;
+        }
+        
+        .task-status.pending {
+            color: #ff9800;
+        }
+        
+        .task-status.completed {
+            color: #4CAF50;
+            background: rgba(76, 175, 80, 0.2);
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .control-group {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .control-group:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-3px);
+        }
+        
+        .control-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            color: #ffcc00;
+        }
+        
+        .control-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .option-btn {
+            padding: 8px 15px;
+            background: #333;
+            border: none;
+            border-radius: 6px;
+            color: #e6e6e6;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .option-btn:hover {
+            background: #444;
+        }
+        
+        .option-btn.selected {
+            background: #ffcc00;
+            color: #000;
+            font-weight: bold;
+        }
+        
+        .slider-container {
+            margin-top: 15px;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .slider-value {
+            color: #ffcc00;
+            font-weight: bold;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            background: #333;
+            border-radius: 4px;
+            outline: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #ffcc00;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .feedback {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #ffcc00;
+        }
+        
+        .feedback-title {
+            color: #ffcc00;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .feedback-message {
+            color: #aaa;
+            line-height: 1.6;
+        }
+        
+        .progress-container {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffcc00, #ff9800);
+            width: 0%;
+            transition: width 0.5s;
+            border-radius: 10px;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .reset-btn {
+            display: block;
+            margin: 30px auto 0;
+            padding: 12px 30px;
+            background: #ffcc00;
+            color: #000;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        
+        .reset-btn:hover {
+            background: #ffd633;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 204, 0, 0.4);
+        }
+        
+        .hint {
+            font-size: 0.9rem;
+            color: #888;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .camera-container {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-camera"></i> 尼康D40相机交互学习</h1>
+            <p class="subtitle">通过以下四个关键步骤学习如何正确设置您的尼康D40相机</p>
+        </header>
+        
+        <div class="camera-container">
+            <div class="camera-simulator">
+                <div class="camera-body">
+                    <div class="camera-lens"></div>
+                </div>
+                <div class="camera-display">
+                    <div class="display-line">
+                        <span class="display-label">模式:</span>
+                        <span id="mode-display">P</span>
+                    </div>
+                    <div class="display-line">
+                        <span class="display-label">光圈:</span>
+                        <span id="aperture-display">f/5.6</span>
+                    </div>
+                    <div class="display-line">
+                        <span class="display-label">快门:</span>
+                        <span id="shutter-display">1/60</span>
+                    </div>
+                    <div class="display-line">
+                        <span class="display-label">ISO:</span>
+                        <span id="iso-display">400</span>
+                    </div>
+                    <div class="display-line">
+                        <span class="display-label">状态:</span>
+                        <span id="status-display">准备拍摄</span>
+                    </div>
+                </div>
+                <div class="hint">模拟尼康D40相机显示屏</div>
+            </div>
+            
+            <div class="control-panel">
+                <h2 class="section-title"><i class="fas fa-tasks"></i> 学习任务</h2>
+                <ul class="task-list">
+                    <li class="task-item active" id="task1">
+                        <div class="task-header">
+                            <div class="task-title">1. 设置曝光模式为A档或S档</div>
+                            <div class="task-status pending">待完成</div>
+                        </div>
+                        <p>选择光圈优先(A)或快门优先(S)模式，放弃自动模式以获得更多控制权。</p>
+                    </li>
+                    <li class="task-item" id="task2">
+                        <div class="task-header">
+                            <div class="task-title">2. 调节光圈并查看效果</div>
+                            <div class="task-status pending">待完成</div>
+                        </div>
+                        <p>调整光圈大小(f值)，观察其对景深和进光量的影响。</p>
+                    </li>
+                    <li class="task-item" id="task3">
+                        <div class="task-header">
+                            <div class="task-title">3. 检查快门速度是否高于安全值</div>
+                            <div class="task-status pending">待完成</div>
+                        </div>
+                        <p>确保快门速度足够快以防止因手抖造成的画面模糊。</p>
+                    </li>
+                    <li class="task-item" id="task4">
+                        <div class="task-header">
+                            <div class="task-title">4. 设置合适的ISO值</div>
+                            <div class="task-status pending">待完成</div>
+                        </div>
+                        <p>根据光线条件调整ISO，平衡画面亮度和噪点水平。</p>
+                    </li>
+                </ul>
+                
+                <h2 class="section-title"><i class="fas fa-sliders-h"></i> 相机控制</h2>
+                <div class="controls">
+                    <div class="control-group">
+                        <div class="control-title"><i class="fas fa-cog"></i> 曝光模式</div>
+                        <div class="control-options">
+                            <button class="option-btn" id="mode-p">P</button>
+                            <button class="option-btn" id="mode-a">A</button>
+                            <button class="option-btn" id="mode-s">S</button>
+                            <button class="option-btn" id="mode-m">M</button>
+                        </div>
+                        <div class="hint">A档: 光圈优先 | S档: 快门优先</div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-title"><i class="fas fa-circle-notch"></i> 光圈调节</div>
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>光圈值 (f/)</span>
+                                <span class="slider-value" id="aperture-value">5.6</span>
+                            </div>
+                            <input type="range" min="1" max="16" step="0.5" value="5.6" class="slider" id="aperture-slider">
+                        </div>
+                        <div class="hint">小数值 = 大光圈 (更多光，浅景深)</div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-title"><i class="fas fa-tachometer-alt"></i> 快门速度</div>
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>快门速度</span>
+                                <span class="slider-value" id="shutter-value">1/60</span>
+                            </div>
+                            <input type="range" min="1" max="13" step="1" value="6" class="slider" id="shutter-slider">
+                        </div>
+                        <div class="hint">安全快门: 1/焦距秒 (D40安全值约1/30秒)</div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-title"><i class="fas fa-sun"></i> ISO设置</div>
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>ISO感光度</span>
+                                <span class="slider-value" id="iso-value">400</span>
+                            </div>
+                            <input type="range" min="0" max="5" step="1" value="2" class="slider" id="iso-slider">
+                        </div>
+                        <div class="hint">低ISO = 较少噪点，但需要更多光</div>
+                    </div>
+                </div>
+                
+                <div class="feedback">
+                    <div class="feedback-title"><i class="fas fa-info-circle"></i> 操作反馈</div>
+                    <div class="feedback-message" id="feedback-message">请开始设置您的相机。首先选择A档或S档曝光模式。</div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="feedback-title"><i class="fas fa-chart-line"></i> 学习进度</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span>进度: <span id="progress-percent">0</span>%</span>
+                        <span id="tasks-completed">已完成 0/4 个任务</span>
+                    </div>
+                </div>
+                
+                <button class="reset-btn" id="reset-btn"><i class="fas fa-redo"></i> 重置所有设置</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 相机状态变量
+        let cameraState = {
+            mode: 'P',
+            aperture: 5.6,
+            shutter: 6, // 滑块位置索引
+            iso: 2, // 滑块位置索引
+            completedTasks: [false, false, false, false]
+        };
+        
+        // 快门速度映射 (索引 -> 实际值)
+        const shutterSpeeds = [
+            "30\"", "15\"", "8\"", "4\"", "2\"", "1\"", "1/2", "1/4", "1/8", "1/15", "1/30", "1/60", "1/125", "1/250"
+        ];
+        
+        // ISO值映射 (索引 -> 实际值)
+        const isoValues = ["100", "200", "400", "800", "1600", "3200"];
+        
+        // 初始化函数
+        function init() {
+            // 模式按钮事件
+            document.getElementById('mode-p').addEventListener('click', () => setMode('P'));
+            document.getElementById('mode-a').addEventListener('click', () => setMode('A'));
+            document.getElementById('mode-s').addEventListener('click', () => setMode('S'));
+            document.getElementById('mode-m').addEventListener('click', () => setMode('M'));
+            
+            // 光圈滑块事件
+            const apertureSlider = document.getElementById('aperture-slider');
+            apertureSlider.addEventListener('input', updateAperture);
+            
+            // 快门滑块事件
+            const shutterSlider = document.getElementById('shutter-slider');
+            shutterSlider.addEventListener('input', updateShutter);
+            
+            // ISO滑块事件
+            const isoSlider = document.getElementById('iso-slider');
+            isoSlider.addEventListener('input', updateISO);
+            
+            // 重置按钮事件
+            document.getElementById('reset-btn').addEventListener('click', resetAll);
+            
+            // 初始更新
+            updateDisplay();
+            checkTasks();
+        }
+        
+        // 设置曝光模式
+        function setMode(mode) {
+            cameraState.mode = mode;
+            
+            // 更新按钮选中状态
+            document.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('selected'));
+            document.getElementById(`mode-${mode.toLowerCase()}`).classList.add('selected');
+            
+            // 检查任务1是否完成
+            if ((mode === 'A' || mode === 'S') && !cameraState.completedTasks[0]) {
+                completeTask(0);
+                showFeedback("很好！您已选择" + (mode === 'A' ? "光圈优先(A)" : "快门优先(S)") + "模式。现在您可以手动控制曝光参数。");
+            } else if (mode !== 'A' && mode !== 'S' && cameraState.completedTasks[0]) {
+                // 如果从A/S模式切换到其他模式，标记任务为未完成
+                cameraState.completedTasks[0] = false;
+                updateTaskUI(0, false);
+                showFeedback("您已离开A档或S档模式。请重新选择A档或S档以继续。");
+            }
+            
+            updateDisplay();
+        }
+        
+        // 更新光圈
+        function updateAperture() {
+            const slider = document.getElementById('aperture-slider');
+            cameraState.aperture = parseFloat(slider.value);
+            
+            // 检查任务2是否完成
+            if (!cameraState.completedTasks[1] && cameraState.completedTasks[0]) {
+                completeTask(1);
+                showFeedback("很好！您已调整光圈值。光圈控制景深和进光量。小f值(如f/1.8)产生浅景深，适合人像；大f值(如f/16)产生深景深，适合风景。");
+            }
+            
+            updateDisplay();
+        }
+        
+        // 更新快门速度
+        function updateShutter() {
+            const slider = document.getElementById('shutter-slider');
+            cameraState.shutter = parseInt(slider.value);
+            
+            // 检查任务3是否完成
+            if (!cameraState.completedTasks[2] && cameraState.completedTasks[1]) {
+                // 检查快门是否安全（大于1/30秒）
+                const shutterIndex = cameraState.shutter;
+                const isSafe = shutterIndex >= 10; // 1/30秒或更快是安全的
+                
+                if (isSafe) {
+                    completeTask(2);
+                    showFeedback("很好！您的快门速度" + shutterSpeeds[shutterIndex] + "秒是安全的，可以避免因手抖造成的模糊。");
+                } else {
+                    showFeedback("警告：您的快门速度" + shutterSpeeds[shutterIndex] + "秒可能太慢，容易因手抖造成模糊。建议使用1/30秒或更快的快门速度。");
+                }
+            }
+            
+            updateDisplay();
+        }
+        
+        // 更新ISO
+        function updateISO() {
+            const slider = document.getElementById('iso-slider');
+            cameraState.iso = parseInt(slider.value);
+            
+            // 检查任务4是否完成
+            if (!cameraState.completedTasks[3] && cameraState.completedTasks[2]) {
+                completeTask(3);
+                showFeedback("很好！您已设置ISO值。ISO控制相机对光的敏感度。低ISO(如100)画质更好但需要更多光；高ISO(如1600)可在暗光下拍摄但会产生更多噪点。");
+            }
+            
+            updateDisplay();
+        }
+        
+        // 完成任务
+        function completeTask(taskIndex) {
+            cameraState.completedTasks[taskIndex] = true;
+            updateTaskUI(taskIndex, true);
+            updateProgress();
+        }
+        
+        // 更新任务UI
+        function updateTaskUI(taskIndex, completed) {
+            const taskElement = document.getElementById(`task${taskIndex + 1}`);
+            const statusElement = taskElement.querySelector('.task-status');
+            
+            if (completed) {
+                taskElement.classList.remove('active');
+                taskElement.classList.add('completed');
+                statusElement.textContent = '已完成';
+                statusElement.classList.remove('pending');
+                statusElement.classList.add('completed');
+                
+                // 激活下一个任务（如果存在）
+                if (taskIndex < 3) {
+                    const nextTask = document.getElementById(`task${taskIndex + 2}`);
+                    nextTask.classList.add('active');
+                }
+            } else {
+                taskElement.classList.remove('completed');
+                taskElement.classList.remove('active');
+                statusElement.textContent = '待完成';
+                statusElement.classList.remove('completed');
+                statusElement.classList.add('pending');
+            }
+        }
+        
+        // 更新进度
+        function updateProgress() {
+            const completedCount = cameraState.completedTasks.filter(Boolean).length;
+            const progressPercent = (completedCount / 4) * 100;
+            
+            document.getElementById('progress-fill').style.width = progressPercent + '%';
+            document.getElementById('progress-percent').textContent = progressPercent;
+            document.getElementById('tasks-completed').textContent = `已完成 ${completedCount}/4 个任务`;
+            
+            // 如果所有任务完成，显示祝贺信息
+            if (completedCount === 4) {
+                showFeedback("恭喜！您已成功完成所有尼康D40相机设置任务。您现在应该能够正确配置相机以获得最佳拍摄效果。");
+            }
+        }
+        
+        // 检查任务状态
+        function checkTasks() {
+            // 任务1：检查模式是否为A或S
+            if (cameraState.mode === 'A' || cameraState.mode === 'S') {
+                completeTask(0);
+            }
+            
+            // 任务2：只要用户调整了光圈就视为完成（因为初始状态就有光圈值）
+            if (cameraState.completedTasks[0]) {
+                completeTask(1);
+            }
+            
+            // 任务3：检查快门是否安全
+            if (cameraState.completedTasks[1]) {
+                const shutterIndex = cameraState.shutter;
+                const isSafe = shutterIndex >= 10; // 1/30秒或更快是安全的
+                
+                if (isSafe) {
+                    completeTask(2);
+                }
+            }
+            
+            // 任务4：只要用户调整了ISO就视为完成
+            if (cameraState.completedTasks[2]) {
+                completeTask(3);
+            }
+            
+            updateProgress();
+        }
+        
+        // 更新显示屏
+        function updateDisplay() {
+            // 更新模式显示
+            document.getElementById('mode-display').textContent = cameraState.mode;
+            
+            // 更新光圈显示
+            document.getElementById('aperture-display').textContent = `f/${cameraState.aperture}`;
+            document.getElementById('aperture-value').textContent = cameraState.aperture;
+            
+            // 更新快门显示
+            const shutterSpeed = shutterSpeeds[cameraState.shutter];
+            document.getElementById('shutter-display').textContent = shutterSpeed;
+            document.getElementById('shutter-value').textContent = shutterSpeed;
+            
+            // 更新ISO显示
+            const isoValue = isoValues[cameraState.iso];
+            document.getElementById('iso-display').textContent = isoValue;
+            document.getElementById('iso-value').textContent = isoValue;
+            
+            // 更新状态显示
+            let status = "准备拍摄";
+            if (cameraState.completedTasks[0]) status = "手动模式激活";
+            if (cameraState.completedTasks[2]) {
+                const shutterIndex = cameraState.shutter;
+                status = shutterIndex >= 10 ? "安全快门" : "快门速度偏低";
+            }
+            if (cameraState.completedTasks[3]) status = "相机设置完成";
+            
+            document.getElementById('status-display').textContent = status;
+        }
+        
+        // 显示反馈信息
+        function showFeedback(message) {
+            document.getElementById('feedback-message').textContent = message;
+        }
+        
+        // 重置所有设置
+        function resetAll() {
+            cameraState = {
+                mode: 'P',
+                aperture: 5.6,
+                shutter: 6,
+                iso: 2,
+                completedTasks: [false, false, false, false]
+            };
+            
+            // 重置UI
+            document.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('selected'));
+            document.getElementById('mode-p').classList.add('selected');
+            
+            document.getElementById('aperture-slider').value = 5.6;
+            document.getElementById('shutter-slider').value = 6;
+            document.getElementById('iso-slider').value = 2;
+            
+            // 重置任务状态
+            for (let i = 0; i < 4; i++) {
+                updateTaskUI(i, false);
+            }
+            
+            // 激活第一个任务
+            document.getElementById('task1').classList.add('active');
+            
+            // 更新显示
+            updateDisplay();
+            updateProgress();
+            showFeedback("所有设置已重置。请从第一步开始：设置曝光模式为A档或S档。");
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
